@@ -10,7 +10,7 @@
     "start": "node scripts/start.js",
     "build:mac": "node scripts/build-mac.js",
     "test:ui": "env -u ELECTRON_RUN_AS_NODE electron scripts/test-ui.js",
-    "test": "node --test test/",
+    "test": "node --test test/*.test.js",
     "capture": "CAPTURE=shot.png node scripts/start.js",
     "slave": "node test/slave.js 15020",
     "probe": "node scripts/serial-probe.js"
