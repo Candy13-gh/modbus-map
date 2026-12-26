@@ -1,0 +1,36 @@
+# Dependencies and local runtime
+node_modules/
+.npm-cache/
+.electron-cache/
+.userdata/
+.env
+.env.*
+*.log
+*.pem
+*.p12
+*.key
+.DS_Store
+__pycache__/
+
+# Local builds and captures
+/dist/
+*.app/
+*.zip
+*.dmg
+*.pkg
+/shots/
+
+# Device documents, raw frames and optional offline labs
+/configs/
+/private/
+/WineLab/
+/MBP兼容验证/
+*.mbp
+*.mbw
+*.csv
+*.json
+!/package.json
+!/package-lock.json
+!/examples/monitor.json
+!/examples/power.json
+!/test/fixtures/mbp-formats.json

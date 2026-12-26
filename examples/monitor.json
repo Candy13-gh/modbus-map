@@ -1,0 +1,49 @@
+{
+  "version": 3,
+  "device": "环境监测仪 · Demo",
+  "modbus": {
+    "unit": 1, "fc": 3, "start": 0, "count": 40, "perColumn": 10,
+    "addressing": "hex", "scanMs": 500, "timeoutMs": 800, "retries": 1
+  },
+  "fields": [
+    { "offset": 0, "words": 1, "type": "hex16", "access": "r" },
+    { "offset": 1, "words": 1, "type": "hex16", "access": "r" },
+    { "offset": 2, "words": 6, "type": "ascii", "access": "r" },
+    { "offset": 8, "words": 2, "type": "float32", "byteOrder": "CDAB", "unit": "°C", "access": "r" },
+    { "offset": 10, "words": 2, "type": "float32", "byteOrder": "ABCD", "unit": "%RH", "access": "r" },
+    { "offset": 12, "words": 1, "type": "int16", "unit": "× 0.1 °C", "access": "rw" },
+    { "offset": 13, "words": 1, "type": "bin16", "access": "r" },
+    { "offset": 14, "words": 1, "type": "hex16", "access": "r" },
+    { "offset": 15, "words": 1, "type": "uint16", "unit": "h", "access": "r" },
+    { "offset": 16, "words": 2, "type": "uint32", "byteOrder": "ABCD", "unit": "× 0.01 kWh", "access": "r" },
+    { "offset": 18, "words": 2, "type": "float32", "byteOrder": "DCBA", "unit": "kW", "access": "r" },
+    { "offset": 20, "words": 1, "type": "uint16", "unit": "ppm", "access": "r" },
+    { "offset": 21, "words": 1, "type": "uint16", "unit": "µg/m³", "access": "r" },
+    { "offset": 22, "words": 1, "type": "uint16", "unit": "µg/m³", "access": "r" },
+    { "offset": 23, "words": 1, "type": "uint16", "unit": "lx", "access": "r" },
+    { "offset": 24, "words": 1, "type": "uint16", "unit": "hPa", "access": "r" },
+    { "offset": 25, "words": 1, "type": "int16", "unit": "Pa", "access": "r" },
+    { "offset": 26, "words": 1, "type": "int16", "unit": "× 0.001", "access": "r" },
+    { "offset": 27, "words": 1, "type": "uint16", "unit": "rpm", "access": "r" },
+    { "offset": 28, "words": 1, "type": "uint16", "unit": "%", "access": "r" },
+    { "offset": 29, "words": 1, "type": "uint16", "unit": "dB", "access": "r" },
+    { "offset": 30, "words": 1, "type": "uint16", "unit": "s", "access": "rw" },
+    { "offset": 31, "words": 2, "type": "float32", "byteOrder": "CDAB", "unit": "%RH", "access": "rw" },
+    { "offset": 33, "words": 1, "type": "int16", "unit": "°C", "access": "rw" },
+    { "offset": 34, "words": 1, "type": "int16", "unit": "°C", "access": "rw" },
+    { "offset": 35, "words": 1, "type": "uint16", "unit": "%RH", "access": "rw" },
+    { "offset": 36, "words": 1, "type": "uint16", "unit": "%RH", "access": "rw" },
+    { "offset": 37, "words": 1, "type": "uint16", "unit": "ppm", "access": "rw" },
+    { "offset": 38, "words": 1, "type": "uint16", "unit": "s", "access": "rw" },
+    { "offset": 39, "words": 1, "type": "uint16", "unit": "%", "access": "rw" }
+  ],
+  "names": {
+    "0": "设备型号", "1": "固件版本", "2": "序列号", "8": "温度",
+    "10": "相对湿度", "12": "目标温度", "13": "运行状态", "14": "报警代码",
+    "15": "运行时长", "16": "累计用电量", "18": "实时功率",
+    "20": "CO₂ 浓度", "21": "PM2.5", "22": "PM10", "23": "光照度", "24": "大气压",
+    "25": "室内外压差", "26": "校准系数", "27": "风机转速", "28": "风阀开度", "29": "噪声",
+    "30": "采样间隔", "31": "目标湿度", "33": "温度上限", "34": "温度下限",
+    "35": "湿度上限", "36": "湿度下限", "37": "CO₂ 报警阈值", "38": "报警延时", "39": "屏幕亮度"
+  }
+}

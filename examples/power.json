@@ -1,0 +1,21 @@
+{
+  "version": 3,
+  "device": "功率与状态 · Demo",
+  "modbus": {
+    "unit": 1, "fc": 3, "start": 10, "count": 10, "perColumn": 10,
+    "addressing": "hex", "scanMs": 500, "timeoutMs": 800, "retries": 1
+  },
+  "fields": [
+    { "offset": 0, "type": "float32", "words": 2, "byteOrder": "ABCD", "access": "r" },
+    { "offset": 2, "type": "int16", "words": 1, "access": "rw" },
+    { "offset": 3, "type": "bin16", "words": 1, "access": "r" },
+    { "offset": 4, "type": "hex16", "words": 1, "access": "r" },
+    { "offset": 5, "type": "uint16", "words": 1, "access": "r" },
+    { "offset": 6, "type": "uint32", "words": 2, "byteOrder": "ABCD", "access": "r" },
+    { "offset": 8, "type": "float32", "words": 2, "byteOrder": "DCBA", "access": "r" }
+  ],
+  "names": {
+    "0": "湿度 (%RH)", "2": "目标温度 (0.1 °C)", "3": "运行状态", "4": "报警代码",
+    "5": "运行时长 (h)", "6": "用电量 (0.01 kWh)", "8": "功率 (kW)"
+  }
+}

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>Modbus Map</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="toolbar">
+    <div class="brand">
+      <span class="live-dot" id="liveDot"></span>
+      <strong id="deviceName">—</strong>
+      <span id="docName" class="doc-name">未命名</span>
+    </div>
+    <div class="cfg-group">
+      <button id="btnModbus" class="btn small">Modbus 设置</button>
+      <span class="divider"></span>
+      <button id="btnLoadCfg" title="加载 JSON 或 Modbus Poll (.mbp)" class="btn small">加载</button>
+      <button id="btnSaveCfg" class="btn small">保存</button>
+      <button id="btnSaveAsCfg" class="btn small">另存为</button>
+      <button id="btnExportMbp" class="btn small" title="固定导出 Modbus Poll 7000 点表 (⌘⇧E)">导出 MBP</button>
+    </div>
+    <div class="controls">
+      <div class="conn-group">
+        <span id="connStatus" class="conn-status">未连接</span>
+        <button id="btnConnectBar" class="btn small">连接</button>
+        <button id="btnDisconnectBar" class="btn small">断开</button>
+      </div>
+      <button id="btnSettings" class="btn small">连接设置</button>
+    </div>
+  </header>
+
+  <div class="table-wrap" id="wrap">
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <section class="frame-log" id="frameLog" aria-label="收发日志" hidden>
+    <div class="log-grip" id="logGrip" title="拖动调整高度"></div>
+    <header class="log-head">
+      <strong>收发日志</strong>
+      <span id="logSource"></span>
+      <span id="logFeedback" role="status"></span>
+      <span id="logState" title="内存中保留最近 500 条记录"></span>
+      <button class="btn small" id="logPause" title="仅暂停日志显示，设备通信继续">暂停刷新</button>
+      <button class="btn small" id="logClear">清空</button>
+      <button class="icon-btn" id="logClose" aria-label="收起收发日志" title="收起收发日志">×</button>
+    </header>
+    <div class="log-list" id="logList" tabindex="0" aria-label="报文记录"></div>
+    <template id="logRow">
+      <div class="log-row">
+        <time></time>
+        <span class="log-dir"></span>
+        <span class="log-size"></span>
+        <span class="log-data"></span>
+        <div class="log-actions">
+          <button data-copy="hex">复制 HEX</button>
+          <button data-copy="line">复制整行</button>
+        </div>
+      </div>
+    </template>
+  </section>
+
+  <footer class="statusbar">
+    <button class="frame" id="txInfo" aria-controls="frameLog" aria-expanded="false" title="展开收发日志">
+      <span id="framePreview">无收发</span>
+    </button>
+    <span id="selInfo" class="sel"></span>
+    <span class="stat" id="scanInfo">扫描 — ms · 响应 —</span>
+    <span class="stat" id="commStats">正常 0 · 异常 0</span>
+  </footer>
+
+
+  <div class="sheet-mask" id="sheetMask" hidden></div>
+
+  <section class="sheet" id="sheet" hidden>
+    <header class="sheet-head">
+      <strong id="sheetTitle">连接设置</strong>
+      <button id="sheetClose" class="icon-btn" title="关闭">×</button>
+    </header>
+
+    <nav class="tabs" id="connTabs">
+      <button class="tab-btn on" data-v="rtu">串口</button>
+      <button class="tab-btn" data-v="tcp">TCP</button>
+    </nav>
+
+    <div class="sheet-body">
+      <!-- 子菜单一：连接 -->
+      <div class="tab-pane" data-pane="conn" hidden>
+
+        <div class="group" data-group="tcp">
+          <div class="row2">
+            <div class="field"><label>主机</label><input id="tcpHost" type="text" spellcheck="false" autocomplete="off" /></div>
+            <div class="field"><label>端口</label><input id="tcpPort" type="number" min="1" max="65535" /></div>
+          </div>
+        </div>
+
+        <div class="group" data-group="rtu">
+          <div class="field">
+            <label>串口</label>
+            <div class="inline">
+              <select id="rtuPath"></select>
+              <button id="rtuRefresh" class="btn small">刷新</button>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>波特率</label>
+              <select id="rtuBaud">
+                <option>1200</option><option>2400</option><option>4800</option><option>9600</option>
+                <option>19200</option><option>38400</option><option>57600</option><option>115200</option>
+              </select>
+            </div>
+            <div class="field"><label>数据位</label>
+              <select id="rtuDataBits"><option>8</option><option>7</option></select>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>校验</label>
+              <select id="rtuParity"><option value="none">无</option><option value="even">偶校验</option><option value="odd">奇校验</option></select>
+            </div>
+            <div class="field"><label>停止位</label>
+              <select id="rtuStopBits"><option>1</option><option>2</option></select>
+            </div>
+          </div>
+          <div class="field"><label>流控</label>
+            <select id="rtuFlow"><option value="none">无</option><option value="hardware">硬件 RTS/CTS</option></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 子菜单二：Modbus -->
+      <div class="tab-pane" data-pane="modbus" hidden>
+        <div class="row2">
+          <div class="field"><label>从站地址</label><input id="mbUnit" type="number" min="0" max="255" title="1–247 可连接，其他地址仅供离线编辑" /></div>
+          <div class="field"><label>功能码</label>
+            <select id="mbFc">
+              <option value="3">03 读保持寄存器</option>
+              <option value="4">04 读输入寄存器</option>
+              <option value="1">01 读线圈</option>
+              <option value="2">02 读离散输入</option>
+              <option value="16" disabled hidden>16 写多个寄存器（离线）</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>起始地址</label>
+            <input id="mbStart" type="text" spellcheck="false" autocomplete="off" />
+          </div>
+          <div class="field"><label>地址基准</label>
+            <select id="mbAddrBase">
+              <option value="base0">0 起（协议地址）</option>
+              <option value="plc">40001 起（PLC 地址）</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>读取数量</label><input id="mbCount" type="number" min="1" max="125" /></div>
+          <div class="field"><label>每栏格数</label><input id="mbPerColumn" type="number" min="1" max="512" /></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>扫描周期 ms</label><input id="mbScan" type="number" min="1" step="1" title="小于 50 ms 的点表仅供离线编辑" /></div>
+          <div class="field"><label>响应超时 ms</label><input id="mbTimeout" type="number" min="100" step="50" /></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>读取重试次数</label><input id="mbRetries" type="number" min="0" max="10" /></div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="sheet-foot">
+      <span class="msg" id="sheetMsg"></span>
+      <button id="btnCancel" class="btn">取消</button>
+      <button id="btnSave" class="btn primary">确认</button>
+    </footer>
+  </section>
+
+
+  <div class="sheet-mask" id="fmtMask" hidden></div>
+  <section class="sheet fmt-sheet" id="fmtSheet" hidden>
+    <header class="sheet-head">
+      <strong>数值</strong>
+      <button id="fmtClose" class="icon-btn">×</button>
+    </header>
+
+    <nav class="tabs" id="fmtTabs">
+      <button class="tab-btn on" data-tab="write">写入</button>
+      <button class="tab-btn" data-tab="format">格式</button>
+    </nav>
+
+    <div class="sheet-body">
+      <div class="tab-pane" data-pane="write">
+        <div class="field"><label>地址</label><span class="ro" id="wrAddr">—</span></div>
+        <div class="field"><label>类型</label>
+          <select id="wrTypeSel">
+            <option value="uint16">uint16 无符号 16 位</option>
+            <option value="int16">int16 有符号 16 位</option>
+            <option value="uint32">uint32 无符号 32 位</option>
+            <option value="int32">int32 有符号 32 位</option>
+            <option value="uint64">uint64 无符号 64 位</option>
+            <option value="int64">int64 有符号 64 位</option>
+            <option value="float32">float32 单精度</option>
+            <option value="float64">float64 双精度</option>
+            <option value="bin16">二进制 16 位</option>
+            <option value="hex16">hex 16 位</option>
+            <option value="hex32">hex 32 位</option>
+            <option value="ascii">ASCII 字符串</option>
+          </select>
+        </div>
+        <div class="field"><label>值</label><input id="wrValue" type="text" spellcheck="false" /></div>
+      </div>
+
+      <div class="tab-pane" data-pane="format" hidden>
+        <div class="field"><label>地址</label><span class="ro" id="fmtAddr">—</span></div>
+        <div class="field"><label>类型</label>
+          <select id="fmtType">
+            <option value="uint16">uint16 无符号 16 位</option>
+            <option value="int16">int16 有符号 16 位</option>
+            <option value="uint32">uint32 无符号 32 位</option>
+            <option value="int32">int32 有符号 32 位</option>
+            <option value="uint64">uint64 无符号 64 位</option>
+            <option value="int64">int64 有符号 64 位</option>
+            <option value="float32">float32 单精度</option>
+            <option value="float64">float64 双精度</option>
+            <option value="bin16">二进制 16 位</option>
+            <option value="hex16">hex 16 位</option>
+            <option value="hex32">hex 32 位</option>
+            <option value="ascii">ASCII 字符串</option>
+          </select>
+        </div>
+        <div class="field"><label>字节序</label>
+          <select id="fmtOrder">
+            <option value="ABCD">ABCD（大端）</option>
+            <option value="CDAB">CDAB（字交换）</option>
+            <option value="BADC">BADC（字节交换）</option>
+            <option value="DCBA">DCBA（小端）</option>
+          </select>
+        </div>
+        <div class="field"><label>占用格数</label><input id="fmtWords" type="number" min="1" max="125" /></div>
+        <div class="field"><label>单位</label><input id="fmtUnit" type="text" spellcheck="false" /></div>
+      </div>
+    </div>
+
+    <footer class="sheet-foot">
+      <span class="msg" id="fmtMsg"></span>
+      <button id="fmtCancel" class="btn">取消</button>
+      <button id="fmtWriteBtn" class="btn primary">写入</button>
+      <button id="fmtSave" class="btn primary" hidden>确认</button>
+    </footer>
+  </section>
+  <script src="layout.js"></script>
+  <script src="schema.js"></script>
+  <script src="../validation.js"></script>
+  <script src="documents.js"></script>
+  <script src="app.js"></script>
+  <script src="frame-log.js"></script>
+  <script src="settings.js"></script>
+  <script src="format.js"></script>
+</body>
+</html>

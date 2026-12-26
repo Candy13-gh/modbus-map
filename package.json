@@ -1,0 +1,27 @@
+{
+  "name": "modbus-map",
+  "productName": "Modbus Map",
+  "version": "0.1.0",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "description": "Modbus Map · 本地 Modbus 地址表工具",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node scripts/start.js",
+    "build:mac": "node scripts/build-mac.js",
+    "test:ui": "env -u ELECTRON_RUN_AS_NODE electron scripts/test-ui.js",
+    "test": "node --test test/",
+    "capture": "CAPTURE=shot.png node scripts/start.js",
+    "slave": "node test/slave.js 15020",
+    "probe": "node scripts/serial-probe.js"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0"
+  },
+  "dependencies": {
+    "saxes": "6.0.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}
